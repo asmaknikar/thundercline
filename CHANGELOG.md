@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.30.4
+
+### Patch Changes
+
+- d0da22d: Checkpoints multiroot pt.1: Accept array of workspaces when initializting checkpoints
+- 58b0ea9: Run Testing platform within Test workflow
+- a10d778: remove temperature settings in z.ai models
+- bc228de: Update anthropic input token usage calculation
+- c16e271: Add speech-to-text dictation feature for Cline account users
+
 ## [3.30.3]
 
 - Add Oracle Code Assist provider
