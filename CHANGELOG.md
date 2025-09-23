@@ -2,8 +2,6 @@
 
 ## 3.30.4
 
-### Patch Changes
-
 - d0da22d: Checkpoints multiroot pt.1: Accept array of workspaces when initializting checkpoints
 - 58b0ea9: Run Testing platform within Test workflow
 - a10d778: remove temperature settings in z.ai models
