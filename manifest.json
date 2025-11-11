@@ -1,0 +1,49 @@
+{
+	"manifest_version": 3,
+	"name": "Thundercline Extension",
+	"version": "1.0.0",
+	"description": "A skeleton structure for a Thunderbird extension",
+	"author": "Ashish Maknikar",
+
+	"browser_specific_settings": {
+		"gecko": {
+			"id": "filter@mv3.sample.extensions.thunderbird.net",
+			"strict_min_version": "128.0"
+		}
+	},
+
+	"permissions": [
+		"messagesRead",
+		"accountsRead",
+		"compose",
+		"storage",
+		"tabs",
+		"notifications",
+		"nativeMessaging",
+		"clipboardRead",
+		"clipboardWrite",
+		"contextMenus",
+		"downloads",
+		"management",
+		"webNavigation"
+	],
+
+	"optional_permissions": [
+		"bookmarks",
+		"debugger",
+		"nativeMessaging",
+		"tabs",
+		"management",
+		"webNavigation"
+	],
+
+	"background": {
+		"scripts": [
+			"dist-thunderbird/thunderbird-extension.js"
+		]
+	},
+
+	"action": {
+		"default_title": "Thundercline"
+	}
+}

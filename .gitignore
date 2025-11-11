@@ -1,6 +1,7 @@
 out
 dist
 dist-standalone
+dist-thunderbird
 node_modules
 tmp
 .vscode-test/

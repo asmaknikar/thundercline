@@ -14,7 +14,7 @@ export interface PlatformConfig {
 type PlatformConfigJson = {
 	messageEncoding: "none" | "json"
 	showNavbar: boolean
-	postMessageHandler: "vscode" | "standalone"
+	postMessageHandler: "vscode" | "standalone" | "thunderbird"
 	togglePlanActKeys: string
 	supportsTerminalMentions: boolean
 }
@@ -28,6 +28,7 @@ declare global {
 		// !! Do not change the name of the handler without updating it on
 		// the JetBrains side as well. !!
 		standalonePostMessage?: (message: string) => void
+		// thunderbirdPostMessage?: (message: string) => void
 	}
 	function acquireVsCodeApi(): any
 }
@@ -52,6 +53,14 @@ const postMessageStrategies: Record<string, PostMessageFunction> = {
 		const json = JSON.stringify(message)
 		console.log("Standalone postMessage: " + json.slice(0, 200))
 		window.standalonePostMessage(json)
+	},
+	thunderbird: (message: any) => {
+		if (window.parent) {
+			//TODO this is the how we communiate with the thunderbird apis.
+			window.parent.postMessage(message, "*")
+		} else {
+			console.error("Thunderbird postMessage: window.parent not found.")
+		}
 	},
 }
 

@@ -9,8 +9,9 @@ const __dirname = path.dirname(__filename)
 const production = process.argv.includes("--production") || process.env["IS_DEBUG_BUILD"] === "false"
 const watch = process.argv.includes("--watch")
 const standalone = process.argv.includes("--standalone")
+const thunderbird = process.argv.includes("--thunderbird")
 const e2eBuild = process.argv.includes("--e2e-build")
-const destDir = standalone ? "dist-standalone" : "dist"
+const destDir = standalone ? "dist-standalone" : thunderbird ? "dist-thunderbird" : "dist"
 
 /**
  * @type {import('esbuild').Plugin}
@@ -144,7 +145,7 @@ const baseConfig = {
 	bundle: true,
 	minify: production,
 	sourcemap: !production,
-	logLevel: "silent",
+	logLevel: "info",
 	define: buildEnvVars,
 	tsconfig: path.resolve(__dirname, "tsconfig.json"),
 	plugins: [
@@ -179,6 +180,16 @@ const standaloneConfig = {
 	external: ["vscode", "@grpc/reflection", "grpc-health-check", "better-sqlite3"],
 }
 
+//thunderbird-specific configuration
+const thunderbirdConfig = {
+	...baseConfig,
+	entryPoints: ["src/thunderbird/thunderbird-extension.ts"],
+	outfile: `${destDir}/thunderbird-extension.js`,
+	external: ["vscode", "@grpc/reflection", "grpc-health-check", "better-sqlite3"],
+	format: "esm",
+	banner: {},
+}
+
 // E2E build script configuration
 const e2eBuildConfig = {
 	...baseConfig,
@@ -190,7 +201,7 @@ const e2eBuildConfig = {
 }
 
 async function main() {
-	const config = standalone ? standaloneConfig : e2eBuild ? e2eBuildConfig : extensionConfig
+	const config = standalone ? standaloneConfig : e2eBuild ? e2eBuildConfig : thunderbird ? thunderbirdConfig : extensionConfig
 	const extensionCtx = await esbuild.context(config)
 	if (watch) {
 		await extensionCtx.watch()
