@@ -14,7 +14,7 @@ async function initializeThunderbirdExtension() {
 
 	try {
 		// Initialize Thunderbird-specific APIs
-		// await setupThunderbirdAPIs();
+		await setupThunderbirdAPIs()
 
 		// Set up message listeners for communication with the webview
 		// setupMessageListeners();
@@ -32,17 +32,66 @@ async function initializeThunderbirdExtension() {
  * Set up Thunderbird-specific APIs and functionality
  */
 async function setupThunderbirdAPIs() {
-	// Thunderbird-specific API initialization will go here
-	// This will include:
-	// - Mail account access
-	// - Message reading/composing
-	// - Address book integration
-	// - Thunderbird UI integration
-
 	console.log("Thundercline: Setting up Thunderbird APIs...")
 
-	// TODO: Implement actual Thunderbird API integration
-	// For now, this is a placeholder
+	try {
+		// Listen for tab updates to detect compose windows
+		messenger.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+			// Check if the tab is a compose window and has finished loading
+			if (changeInfo.status === "complete" && tab.type === "messageCompose") {
+				console.log("Thundercline: Compose window detected via tabs.onUpdated, injecting script...")
+
+				// Inject the compose content script
+				await injectComposeScript(tabId)
+			}
+		})
+
+		// Listen for window creation to detect new compose windows
+		messenger.windows.onCreated.addListener(async (window) => {
+			console.log("Thundercline: New window created, checking for compose tabs...")
+
+			// Get the window details with tabs populated
+			const fullWindow = await messenger.windows.get(window.id!, { populate: true })
+
+			if (fullWindow.tabs) {
+				for (const tab of fullWindow.tabs) {
+					if (tab.type === "messageCompose") {
+						console.log("Thundercline: Compose window detected via windows.onCreated, injecting script...")
+						await injectComposeScript(tab.id!)
+					}
+				}
+			}
+		})
+
+		console.log("Thundercline: Tab and window listeners set up successfully")
+	} catch (error) {
+		console.error("Thundercline: Failed to set up listeners:", error)
+	}
+}
+
+/**
+ * Inject the compose content script into a tab
+ */
+async function injectComposeScript(tabId: number): Promise<void> {
+	try {
+		const scriptingApi = (messenger as any).scripting
+		if (scriptingApi && scriptingApi.executeScript) {
+			await scriptingApi.executeScript({
+				target: { tabId },
+				func: () => {
+					// Simple test script to verify injection
+					document.body.style.backgroundColor = "lightyellow"
+					document.body.innerHTML = "THUNDERCLINE LOADED: " + document.body.innerHTML
+					console.log("Thundercline compose script injected successfully")
+				},
+			})
+			console.log(`Thundercline: Script injected into tab ${tabId}`)
+		} else {
+			console.warn("Thundercline: Scripting API not available for injection")
+		}
+	} catch (error) {
+		console.error(`Thundercline: Failed to inject script into tab ${tabId}:`, error)
+	}
 }
 
 /**
@@ -51,6 +100,7 @@ async function setupThunderbirdAPIs() {
 function setupBrowserAction() {
 	// Listen for extension button clicks
 	browser.action.onClicked.addListener(() => {
+		messenger.action.openPopup()
 		console.log("Thundercline: Extension button clicked - opening popup")
 	})
 

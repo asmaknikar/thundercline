@@ -13,23 +13,16 @@
 	},
 
 	"permissions": [
-		"messagesRead",
 		"accountsRead",
+		"messagesRead",
 		"compose",
-		"storage",
-		"tabs",
-		"notifications",
-		"nativeMessaging",
-		"clipboardRead",
-		"clipboardWrite",
-		"contextMenus",
-		"downloads",
-		"management",
-		"webNavigation"
+		"compose.save",
+		"scripting",
+		"activeTab",
+		"tabs"
 	],
 
 	"optional_permissions": [
-		"bookmarks",
 		"debugger",
 		"nativeMessaging",
 		"tabs",
@@ -45,5 +38,21 @@
 
 	"action": {
 		"default_title": "Thundercline"
-	}
+	},
+
+	"sidebar_action": {
+		"default_title": "Thundercline Sidebar",
+		"default_panel": "webview-ui/index.html"
+	},
+
+	"web_accessible_resources": [
+		{
+			"resources": [
+				"dist-thunderbird/compose-content.js"
+			],
+			"matches": [
+				"<all_urls>"
+			]
+		}
+	]
 }
